@@ -1,0 +1,69 @@
+﻿@page
+@model Fazenda_Paraiso.Models.Reserva.CreateManualModel
+@model Fazenda_Paraiso.Models.Reserva
+
+@{
+    ViewData["Title"] = "Nova Reserva";
+}
+
+<h2>Cadastro de Reserva</h2>
+
+<form asp-action="Create" method="post" class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="Nome" class="form-label"></label>
+        <input asp-for="Nome" class="form-control" />
+        <span asp-validation-for="Nome" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Telefone" class="form-label"></label>
+        <input asp-for="Telefone" class="form-control" />
+        <span asp-validation-for="Telefone" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Data" class="form-label"></label>
+        <input asp-for="Data" type="date" class="form-control" />
+        <span asp-validation-for="Data" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Tipo" class="form-label"></label>
+        <select asp-for="Tipo" class="form-select">
+            <option value="">-- Selecione --</option>
+            <option value="cafe">Café da Manhã</option>
+            <option value="almoco">Almoço Buffet</option>
+            <option value="deck">Deck</option>
+        </select>
+        <span asp-validation-for="Tipo" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-2">
+        <label asp-for="QuantidadeAdultos" class="form-label"></label>
+        <input asp-for="QuantidadeAdultos" type="number" min="0" class="form-control" />
+        <span asp-validation-for="QuantidadeAdultos" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-2">
+        <label asp-for="QuantidadeCriancas" class="form-label"></label>
+        <input asp-for="QuantidadeCriancas" type="number" min="0" class="form-control" />
+        <span asp-validation-for="QuantidadeCriancas" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-2">
+        <label asp-for="QuantidadeBebes" class="form-label"></label>
+        <input asp-for="QuantidadeBebes" type="number" min="0" class="form-control" />
+        <span asp-validation-for="QuantidadeBebes" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-success">Salvar Reserva</button>
+        <a asp-action="Index" class="btn btn-secondary">Voltar</a>
+    </div>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

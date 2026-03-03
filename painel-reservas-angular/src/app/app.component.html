@@ -1,0 +1,47 @@
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" [class.sidebar-open]="menuAberto">
+    <div class="sidebar-brand">
+      <span class="brand-icon">🌿</span>
+      <div class="brand-text">
+        <strong>Fazenda Paraíso</strong>
+        <small>Painel de Reservas</small>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item" (click)="menuAberto = false">
+        <span class="nav-icon">📋</span>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <a routerLink="/nova-reserva" routerLinkActive="active" class="nav-item" (click)="menuAberto = false">
+        <span class="nav-icon">➕</span>
+        <span class="nav-label">Nova Reserva</span>
+      </a>
+      <a routerLink="/capacidade" routerLinkActive="active" class="nav-item" (click)="menuAberto = false">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">Capacidade</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <small>v2.0 — Angular</small>
+    </div>
+  </aside>
+
+  <!-- Overlay para mobile -->
+  <div class="sidebar-overlay" *ngIf="menuAberto" (click)="menuAberto = false"></div>
+
+  <!-- Conteúdo principal -->
+  <main class="main-content">
+    <!-- Topbar mobile -->
+    <div class="topbar-mobile">
+      <button class="menu-toggle" (click)="toggleMenu()">☰</button>
+      <span class="topbar-title">Fazenda Paraíso</span>
+    </div>
+
+    <router-outlet></router-outlet>
+  </main>
+
+</div>

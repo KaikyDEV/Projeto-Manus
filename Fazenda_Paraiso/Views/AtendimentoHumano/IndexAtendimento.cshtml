@@ -1,0 +1,156 @@
+﻿@model Fazenda_Paraiso.ViewModels.AtendimentoHumanoPaginadoViewModel
+
+@{
+    ViewData["Title"] = "Pedidos de Atendimetos Humanos";
+}
+
+<h2 class="mb-3">Pedidos de Atendimetos Humanos</h2>
+
+<!-- 🔍 PESQUISA POR NOME -->
+<form method="get" asp-action="IndexAtendimento" class="mb-3">
+    <div class="row g-2 align-items-center">
+        <div class="col-md-6">
+            <input type="text"
+                   name="nome"
+                   value="@Model.NomePesquisa"
+                   class="form-control"
+                   placeholder="Pesquisar por nome..." />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">
+                🔍 Pesquisar
+            </button>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.NomePesquisa))
+        {
+            <div class="col-md-2">
+                <a asp-action="IndexAtendimento"
+                   class="btn btn-outline-secondary w-100">
+                    Limpar
+                </a>
+            </div>
+        }
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Número</th>
+            <th>Nome</th>
+            <th>Mensagem</th>
+            <th>Data</th>
+            <th>Status</th>
+            <th>Ação</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Itens.Any())
+        {
+            <tr>
+                <td colspan="7" class="text-center text-muted">
+                    Nenhum atendimento encontrado.
+                </td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var item in Model.Itens)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.NumeroUsuario</td>
+                    <td>@item.NomeOuPushName</td>
+                    <td>@item.MensagemOriginal</td>
+                    <td>@item.DataSolicitacao.ToString("dd/MM/yyyy HH:mm")</td>
+
+                    <td>
+                        @if (item.Resolvido)
+                        {
+                            <span class="badge bg-success">Resolvido</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning">Pendente</span>
+                        }
+                    </td>
+
+                    <td>
+                        @if (!item.Resolvido)
+                        {
+                            <a asp-action="Resolver"
+                               asp-route-id="@item.Id"
+                               class="btn btn-sm btn-primary">
+                                Marcar Resolvido
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-action="VoltarParaPendente"
+                               asp-route-id="@item.Id"
+                               class="btn btn-sm btn-warning">
+                                Voltar para Pendente
+                            </a>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@{
+    int totalPaginas = Model.TotalPaginas;
+    int paginaAtual = Model.PaginaAtual;
+    int limite = 10;
+
+    int inicio = Math.Max(1, paginaAtual - (limite / 2));
+    int fim = Math.Min(totalPaginas, inicio + limite - 1);
+
+    // ajusta o início se o fim estourar o total
+    if (fim - inicio + 1 < limite)
+    {
+        inicio = Math.Max(1, fim - limite + 1);
+    }
+}
+
+<nav aria-label="Page navigation">
+    <ul class="pagination">
+
+        <!-- Anterior -->
+        <li class="page-item @(Model.TemPaginaAnterior ? "" : "disabled")">
+            <a class="page-link"
+               asp-action="IndexAtendimento"
+               asp-route-pagina="@(paginaAtual - 1)"
+               asp-route-nome="@Model.NomePesquisa">
+                Anterior
+            </a>
+        </li>
+
+        <!-- Páginas -->
+        @for (int i = inicio; i <= fim; i++)
+        {
+            <li class="page-item @(i == paginaAtual ? "active" : "")">
+                <a class="page-link"
+                   asp-action="IndexAtendimento"
+                   asp-route-pagina="@i"
+                   asp-route-nome="@Model.NomePesquisa">
+                    @i
+                </a>
+            </li>
+        }
+
+        <!-- Próxima -->
+        <li class="page-item @(Model.TemProximaPagina ? "" : "disabled")">
+            <a class="page-link"
+               asp-action="IndexAtendimento"
+               asp-route-pagina="@(paginaAtual + 1)"
+               asp-route-nome="@Model.NomePesquisa">
+                Próxima
+            </a>
+        </li>
+
+    </ul>
+</nav>

@@ -1,0 +1,65 @@
+﻿@{
+    ViewData["Title"] = "Início";
+}
+
+<div class="home-container">
+    <div class="home-card">
+        <h1 class="home-title">Bem-vindo ao Painel</h1>
+        <p class="home-subtitle">
+            Gerencie seus recursos, visualize informações importantes e acesse seus módulos com facilidade.
+        </p>
+    </div>
+</div>
+
+<style>
+    .home-container {
+        display: flex;
+        justify-content: center;
+        padding: 50px 20px;
+    }
+
+    .home-card {
+        max-width: 600px;
+        width: 100%;
+        background: #ffffff;
+        padding: 40px;
+        border-radius: 14px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        text-align: center;
+    }
+
+    .home-title {
+        font-size: 32px;
+        margin-bottom: 10px;
+        color: #333;
+        font-weight: 700;
+    }
+
+    .home-subtitle {
+        font-size: 17px;
+        color: #555;
+        margin-bottom: 30px;
+    }
+
+    .home-actions {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .home-button {
+        padding: 12px 20px;
+        background: #00923a;
+        color: #fff;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.25s;
+    }
+
+        .home-button:hover {
+            background: #007e32;
+            transform: scale(1.05);
+        }
+</style>

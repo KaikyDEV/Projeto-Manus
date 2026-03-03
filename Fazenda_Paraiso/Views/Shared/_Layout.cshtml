@@ -1,0 +1,159 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Fazenda Paraiso</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Fazenda_Paraiso.styles.css" asp-append-version="true" />
+    <link rel="icon" type="image/x-icon" href="~/img/icon-cavalo.png" />
+     @RenderSection("Styles", required: false)
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="~/img/LogoFazendaParaiso.png" alt="Fazenda Paraiso" class="img-fluid" style="max-height: 50px;" />
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse justify-content-between">
+                    <ul class="navbar-nav mx-auto">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacidade</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Reserva" asp-action="Form">Controle de Reservas</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Reserva" asp-action="CreateManual">Criar Reserva</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Reserva" asp-action="Finalizadas">Reservas Finalizadas</a>
+                        </li>
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Reserva" asp-action="Chat">Chat</a>
+                            </li>
+                        }
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item position-relative">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="AtendimentoHumano" asp-action="IndexAtendimento">
+                                    Atendimentos Pendentes
+                                    <span id="badgeAtendimento"
+                                          class="badge bg-danger position-absolute top-0 start-100 translate-middle rounded-pill d-none">
+                                    </span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav d-flex align-items-center">
+                        @if (User.Identity?.IsAuthenticated ?? false)
+                        {
+                            <li class="nav-item me-2">
+                                <span class="nav-link text-dark">Olá, @User.Identity.Name!</span>
+                            </li>
+                            <li class="nav-item">
+                                <form method="post" asp-area="Identity" asp-page="/Account/Logout" class="d-inline">
+                                    <button type="submit" class="btn btn-link nav-link text-dark p-0">Logout</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item me-2">
+                                <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Login</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Cadastrar</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+
+    @if (ViewBag.HideFooter == null || ViewBag.HideFooter == false)
+    {
+        <footer class="border-top footer text-muted">
+            <div class="container">
+                &copy; 2025 - Fazenda Paraiso
+            </div>
+        </footer>
+    }
+}
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <div id="toastAtendimento"
+         style="display:none; position:fixed; bottom:20px; right:20px; background:#323232;
+            color:#fff; padding:16px 22px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,.25);
+            z-index:9999; font-size:15px;">
+    </div>
+
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+    <script>
+        // 🔒 Garante conexão única global (evita redeclaração)
+        if (!window.connection) {
+            window.connection = new signalR.HubConnectionBuilder()
+                .withUrl("/atendimentoHub")
+                .withAutomaticReconnect([0, 2000, 5000, 10000])
+                .build();
+
+            window.connection.start()
+                .catch(err => console.error("SignalR error:", err));
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById("toastAtendimento");
+            if (!toast) return;
+
+            toast.innerHTML = message;
+            toast.style.display = "block";
+            toast.style.opacity = "1";
+
+            setTimeout(() => {
+                toast.style.transition = "opacity 0.8s";
+                toast.style.opacity = "0";
+                setTimeout(() => toast.style.display = "none", 800);
+            }, 5000);
+        }
+
+        // 🔔 Evento de novo atendimento humano
+        window.connection.off("NovoAtendimento"); // evita duplicação
+        window.connection.on("NovoAtendimento", atendimento => {
+            showToast(`
+                    📢 Novo atendimento humano solicitado!<br>
+                    <strong>${atendimento.nome}</strong><br>
+                    ${atendimento.mensagem}
+                `);
+
+            if (typeof atualizarBadgeAtendimento === "function") {
+                atualizarBadgeAtendimento();
+            }
+        });
+    </script>
+
+
+</body>
+</html>

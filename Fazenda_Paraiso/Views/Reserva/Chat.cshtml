@@ -1,0 +1,261 @@
+﻿@{
+    ViewData["Title"] = "Atendimento WhatsApp";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/chat.css">
+
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+
+        .container {
+            max-width: none !important;
+            padding: 0 !important;
+        }   
+
+        .chat-footer {
+            display: flex;
+            padding: 10px;
+            background: #f0f2f5;
+            border-top: 1px solid #ddd;
+            flex-shrink: 0;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-footer form {
+            display: flex;
+            width: 100%;
+            gap: 10px;
+            align-items: flex-end; /* 🔥 importante */
+        }
+
+        .chat-footer textarea {
+            flex: 1;
+            min-height: 40px;
+            max-height: 120px;
+            padding: 10px 14px;
+            border-radius: 18px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            line-height: 18px;
+            font-family: inherit;
+            resize: none;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            text-align: initial;
+        }
+
+        .chat-footer button {
+            border: none;
+            background: #00a884;
+            color: white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #btnImagem {
+            background: transparent;
+            color: #54656f;
+        }
+
+            #btnImagem:hover {
+                background: #e9edef;
+            }
+
+
+        .chat-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-body::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.15);
+            border-radius: 4px;
+        }
+
+        .chat-body:empty::before {
+            content: "Selecione um contato para iniciar a conversa";
+            margin: auto;
+            color: #777;
+            font-size: 14px;
+        }
+    </style>
+}
+
+<div class="whatsapp">
+
+    <!-- COLUNA ESQUERDA -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h5>Atendimentos</h5>
+        </div>
+
+        <div class="contato-pesquisa">
+            <input type="text"
+                   id="pesquisaContato"
+                   placeholder="Pesquisar por nome ou número..."
+                   autocomplete="off" />
+        </div>
+        <div class="novo-chat" style="margin:10px 0; display:flex; gap:8px;">
+            <input type="text" id="inputNovoNumero" placeholder="Digite o número (ex: 5511999999999)" style="padding:6px; flex:1;" />
+            <button id="btnIniciarChat" style="padding:6px 12px; cursor:pointer;">Iniciar Chat</button>
+        </div>
+
+        <!-- LISTA DE CONTATOS -->
+        <ul id="listaContatos">
+            <!--
+            🔔 IMPORTANTE
+            Cada contato será renderizado via JS neste formato:
+
+            <li class="contato-item" data-id="5511999999999@c.us">
+                <div class="contato-info">
+                    <strong class="contato-nome">Nome do contato</strong>
+                    <small class="contato-numero">5511999999999</small>
+                </div>
+
+                <!-- Badge é criado dinamicamente -->
+            <!-- <span class="unread-badge">1</span> -->
+            </li>
+        </ul>
+    </div>
+
+    <!-- PERFIL DO CONTATO -->
+    <div id="perfilContato" class="perfil-contato">
+        <img id="perfilFoto" src="/img/default-user.png" alt="Foto do contato">
+        <div id="perfilNome" class="nome-contato">Contato</div>
+        <div id="perfilNumero" class="numero-contato">000000000</div>
+
+        <input type="number"
+               id="diasBloqueio"
+               placeholder="Dias de bloqueio"
+               style="margin-top:5px; padding:4px; width:120px;" />
+
+        <button id="btnBloquear"
+                style="margin-top:10px; padding:4px 8px; cursor:pointer;">
+            Bloquear Número Para o Robô
+        </button>
+
+        <button id="btnDesbloquear"
+                style="margin-top:10px; padding:4px 8px; cursor:pointer; display:none;">
+            Desbloquear Número
+        </button>
+
+        <div id="statusBloqueio" style="margin-top:10px;"></div>
+
+        <div id="statusAtendimento" style="margin-top:10px; font-weight:bold; color:green; font-size:14px;"></div>
+
+
+        <button id="btnAssumir" style="margin-top:10px; display:none;">Assumir Atendimento</button>
+        <button id="btnEncerrar" style="margin-top:10px; display:none;">Encerrar Atendimento</button>
+
+        <button id="fecharPerfil"
+                style="margin-top:10px; padding:4px 8px; cursor:pointer;">
+            Fechar
+        </button>
+
+
+    </div>
+
+    <!-- COLUNA DIREITA -->
+    <div class="chat">
+
+        <!-- HEADER -->
+        <div class="chat-header">
+            <strong id="nomeContato">Selecione um contato</strong><br />
+            <small id="numeroContato"></small>
+        </div>
+
+        <!-- MENSAGENS -->
+        <div class="chat-body" id="mensagens"></div>
+
+        <!-- INPUT -->
+        <div class="chat-footer">
+            <form id="formMensagem">
+
+                <!-- BOTÃO IMAGEM -->
+                <button type="button" id="btnImagem" title="Enviar imagem">
+                    <i class="fas fa-image"></i>
+                </button>
+
+                <button type="button" id="btnDocumento" title="Enviar PDF">
+                    <i class="fas fa-file-pdf"></i>
+                </button>
+
+                <input type="file"
+                       id="inputDocumento"
+                       accept="application/pdf"
+                       style="display:none;" />
+
+                <!-- INPUT FILE (OCULTO) -->
+                <input type="file"
+                       id="inputImagem"
+                       accept="image/*,video/*"
+                       style="display:none;" />
+
+                <!-- INPUT TEXTO -->
+                <textarea id="inputMensagem"
+                          placeholder="Digite uma mensagem..."
+                          rows="1"
+                          autocomplete="off"></textarea>
+
+                <!-- BOTÃO ENVIAR -->
+                <button id="btnEnviar" type="submit">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+
+            </form>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+    <script src="~/js/chat.js"></script>
+
+    <script>
+        const usuarioLogado = "@(
+    User.FindFirst("NomeCompleto")?.Value
+        ?? User.Identity.Name
+        )";
+
+        const usuarioEmailLogado = "@User.Identity.Name";
+    </script>
+
+    <script>
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+
+        window.scrollTo(0, 0);
+    </script>
+
+    <script>
+        function ajustarAlturaChat() {
+            const header = document.querySelector('header'); // ou .navbar
+            const chat = document.querySelector('.whatsapp');
+
+            if (!header || !chat) return;
+
+            const headerHeight = header.offsetHeight;
+
+            chat.style.top = headerHeight + 'px';
+            chat.style.height = `calc(100vh - ${headerHeight}px)`;
+        }
+
+        window.addEventListener('load', ajustarAlturaChat);
+        window.addEventListener('resize', ajustarAlturaChat);
+    </script>
+}

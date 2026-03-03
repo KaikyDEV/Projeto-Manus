@@ -1,0 +1,104 @@
+<div class="page-container">
+  <div class="page-header">
+    <button class="btn-back" routerLink="/dashboard">← Voltar</button>
+    <h2>Nova Reserva</h2>
+  </div>
+
+  <div *ngIf="mensagem" class="alert" [ngClass]="'alert-' + tipoMensagem">
+    {{ mensagem }}
+  </div>
+
+  <div class="form-card">
+    <form (ngSubmit)="salvar()">
+
+      <div class="form-section">
+        <h3 class="section-title">👤 Dados do Cliente</h3>
+        <div class="form-grid">
+          <div class="form-group required">
+            <label>Nome Completo</label>
+            <input type="text" [(ngModel)]="reserva.nome" name="nome" class="form-control" placeholder="Nome do cliente" required />
+          </div>
+          <div class="form-group">
+            <label>Telefone</label>
+            <input type="tel" [(ngModel)]="reserva.telefone" name="telefone" class="form-control" placeholder="(00) 00000-0000" />
+          </div>
+          <div class="form-group">
+            <label>E-mail</label>
+            <input type="email" [(ngModel)]="reserva.email" name="email" class="form-control" placeholder="email@exemplo.com" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title">📅 Dados da Reserva</h3>
+        <div class="form-grid">
+          <div class="form-group required">
+            <label>Data</label>
+            <input type="date" [(ngModel)]="reserva.data" name="data" class="form-control" required />
+          </div>
+          <div class="form-group required">
+            <label>Horário de Chegada</label>
+            <input type="time" [(ngModel)]="reserva.horarioChegada" name="horarioChegada" class="form-control" required />
+          </div>
+          <div class="form-group required">
+            <label>Tipo</label>
+            <select [(ngModel)]="reserva.tipo" name="tipo" class="form-control" (change)="onTipoChange()" required>
+              <option value="">Selecione...</option>
+              <option value="cafe">Café</option>
+              <option value="almoco">Almoço</option>
+              <option value="deck">Deck</option>
+              <option value="cafe e almoco">Café e Almoço</option>
+            </select>
+          </div>
+          <div class="form-group" *ngIf="experienciasDisponiveis.length > 0">
+            <label>Tipo de Experiência</label>
+            <select [(ngModel)]="reserva.tipoExperiencia" name="tipoExperiencia" class="form-control">
+              <option *ngFor="let exp of experienciasDisponiveis" [value]="exp">{{ exp }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title">👥 Quantidade de Pessoas</h3>
+        <div class="form-grid form-grid-3">
+          <div class="form-group">
+            <label>Adultos</label>
+            <input type="number" [(ngModel)]="reserva.quantidadeAdultos" name="adultos" class="form-control" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Crianças</label>
+            <input type="number" [(ngModel)]="reserva.quantidadeCriancas" name="criancas" class="form-control" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Bebês</label>
+            <input type="number" [(ngModel)]="reserva.quantidadeBebes" name="bebes" class="form-control" min="0" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title">💰 Informações Adicionais</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Calção (R$)</label>
+            <input type="number" [(ngModel)]="reserva.calcao" name="calcao" class="form-control" min="0" step="0.01" />
+          </div>
+          <div class="form-group form-group-full">
+            <label>Observações</label>
+            <textarea [(ngModel)]="reserva.observacao" name="observacao" class="form-control" rows="3" placeholder="Observações sobre a reserva..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-cancel" (click)="cancelar()">Cancelar</button>
+        <button type="submit" class="btn btn-save" [disabled]="carregando">
+          <span *ngIf="carregando" class="spinner-sm"></span>
+          {{ carregando ? 'Salvando...' : '✓ Salvar Reserva' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

@@ -1,0 +1,576 @@
+﻿/* =========================
+   BODY
+   ========================= */
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #e5ddd5;
+}
+
+html, body {
+    height: 100%;
+}
+
+
+
+contato-pesquisa {
+    padding: 10px;
+}
+
+.contato-pesquisa input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+}
+
+.contato-iniciar {
+    display: flex;
+    gap: 5px;
+    margin: 10px 0;
+}
+
+    .contato-iniciar input {
+        flex: 1;
+        padding: 4px 6px;
+    }
+
+    .contato-iniciar button {
+        padding: 4px 8px;
+        cursor: pointer;
+    }
+
+/* =========================
+   CONTAINER PRINCIPAL
+   ========================= */
+.whatsapp {
+    position: fixed;
+    top: 77px; /* altura real do header */
+    left: 0;
+    right: 0;
+    height: calc(100vh - 77px);
+    display: flex;
+    overflow: hidden;
+}
+
+.unread-badge {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: #e53935;
+    color: #fff;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 50%;
+    min-width: 18px;
+    height: 18px;
+    text-align: center;
+    line-height: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+}
+
+
+/* ======================================
+   PERFIL DO CONTATO
+====================================== */
+.perfil-contato {
+    position: absolute;
+    top: 60px;
+    right: 0;
+    width: 280px;
+    background: #fff;
+    border-left: 1px solid #ddd;
+    padding: 16px;
+    box-shadow: -2px 0 8px rgba(0,0,0,0.1);
+    z-index: 1000; /* aumentar z-index para ficar acima do chat */
+    border-radius: 0 0 0 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-family: Arial, sans-serif;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    opacity: 0;
+    transform: translateX(100%);
+}
+
+    /* Imagem do perfil */
+    .perfil-contato img {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-bottom: 10px;
+        border: 2px solid #00923a; /* destaque da borda */
+    }
+
+    /* Nome do contato */
+    .perfil-contato .nome-contato {
+        font-weight: bold;
+        font-size: 1.1em;
+        text-align: center;
+        color: #333;
+    }
+
+    /* Número do contato */
+    .perfil-contato .numero-contato {
+        font-size: 0.9em;
+        color: #666;
+        text-align: center;
+        word-break: break-all; /* evita overflow em números grandes */
+    }
+
+    /* Mostrar o perfil (classe ativa) */
+    .perfil-contato.ativo {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .perfil-contato button {
+        background-color: #6b46c1; /* Roxo moderno */
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 16px;
+        margin-top: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .perfil-contato button:hover {
+            background-color: #5a3aa1; /* Roxo mais escuro no hover */
+        }
+
+        .perfil-contato button:disabled {
+            background-color: #a0a0a0;
+            cursor: not-allowed;
+        }
+
+
+. /* =========================
+   MENSAGENS (WhatsApp-like)
+========================= */
+.msg-destaque {
+    outline: 2px solid #4f46e5;
+    background-color: rgba(79, 70, 229, 0.08);
+    border-radius: 6px;
+}
+
+.msg {
+    max-width: 70%;
+    margin-bottom: 8px;
+    display: flex;
+    font-size: 10px;
+}
+
+.msg.enviada {
+    justify-content: flex-end;
+}
+
+.msg.recebida {
+    justify-content: flex-start;
+}
+
+.msg-conteudo {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    word-break: break-word;
+}
+
+.msg.enviada .msg-conteudo {
+    background: #dcf8c6;
+}
+
+.msg.recebida .msg-conteudo {
+    background: #ffffff;
+}
+
+.msg-texto {
+    font-size: 13px;
+    line-height: 1.3;
+}
+
+.msg-time {
+    font-size: 10px;
+    color: #666;
+    opacity: 0.75;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Estilo do input de dias de bloqueio */
+#diasBloqueio {
+    padding: 8px 12px;
+    width: 140px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-top: 5px;
+    transition: all 0.3s ease;
+}
+
+    #diasBloqueio:focus {
+        outline: none;
+        border-color: #6b46c1; /* Roxo moderno */
+        box-shadow: 0 0 5px rgba(107, 70, 193, 0.5);
+    }
+
+/* Estilo dos botões */
+#btnBloquear, #fecharPerfil {
+    background-color: #6b46c1; /* Roxo */
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    margin-top: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+    #btnBloquear:hover, #fecharPerfil:hover {
+        background-color: #5a3aa1; /* Roxo mais escuro */
+    }
+
+    #btnBloquear:disabled {
+        background-color: #a0a0a0;
+        cursor: not-allowed;
+    }
+#fecharPerfil {
+    padding: 6px 12px;
+    background: #f44336; /* vermelho suave */
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.1s ease;
+    font-size: 14px;
+}
+
+    #fecharPerfil:hover {
+        background: #d32f2f; /* vermelho mais escuro ao passar o mouse */
+    }
+
+    #fecharPerfil:active {
+        transform: scale(0.95); /* efeito de clique */
+    }
+
+/* =========================
+   SIDEBAR
+   ========================= */
+.sidebar {
+    width: 30%;
+    min-width: 280px;
+    max-width: 380px;
+    background: #ffffff;
+    border-right: 1px solid #ddd;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-header {
+    padding: 15px;
+    background: #f0f2f5;
+    border-bottom: 1px solid #ddd;
+    flex-shrink: 0;
+}
+
+#listaContatos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 1; /* Ocupa o espaço restante */
+    overflow-y: auto;
+}
+
+    #listaContatos li {
+        height: 64px;
+        padding: 10px 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #f1f1f1;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        position: relative;
+    }
+
+        #listaContatos li:hover {
+            background: #f5f5f5;
+        }
+
+        #listaContatos li img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #ddd;
+            object-fit: cover;
+        }
+
+        #listaContatos li .info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+            min-width: 0; /* 🔥 FUNDAMENTAL para ellipsis funcionar */
+        }
+
+        #listaContatos li .nome {
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #listaContatos li .preview {
+            display: -webkit-box;
+            -webkit-line-clamp: 2; /* número de linhas */
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            font-size: 13px;
+            color: #666;
+        }
+
+.contato-info {
+    flex: 1;
+    overflow: hidden;
+}
+
+.contato-nome {
+    font-weight: 600;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.contato-preview {
+    font-size: 12px;
+    color: #666;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* =========================
+   CHAT
+   ========================= */
+.chat {
+    display: flex;
+    flex-direction: column; /* Organiza header, body e footer em coluna */
+    flex: 1; /* Ocupa o restante do espaço horizontal de .whatsapp */
+    background: #efeae2;
+    min-height: 0; /* 🔥 FUNDAMENTAL para Flexbox */
+    height: 100%;
+}
+
+/* =========================
+   CHAT HEADER
+   ========================= */
+.chat-header {
+    padding: 15px;
+    background: #f0f2f5;
+    border-bottom: 1px solid #ddd;
+    flex-shrink: 0; /* Impede que encolha */
+}
+
+/* =========================
+   CHAT BODY
+   ========================= */
+.chat-body {
+    flex: 1; /* Ocupa todo o espaço restante entre o header e o footer do chat */
+    min-height: 0; /* 🔥 SEM ISSO O SCROLL NÃO FUNCIONA CORRETAMENTE NO FLEXBOX */
+    display: flex;
+    flex-direction: column;
+    padding: 12px 10px;
+    gap: 4px;
+    overflow-y: auto;
+    background: #efeae2;
+}
+
+/* =========================
+   MENSAGENS (WhatsApp style)
+   ========================= */
+.msg {
+    max-width: 65%;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 14.2px;
+    line-height: 1.4;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 1px 1px rgba(0,0,0,0.08);
+    animation: fadeIn 0.15s ease-in;
+    word-break: break-word;
+    white-space: pre-wrap;
+    font-weight: 400;
+    letter-spacing: -0.1px;
+}
+
+    /* RECEBIDA */
+    .msg.recebida {
+        background: #ffffff;
+        align-self: flex-start;
+        margin-right: auto;
+        border-top-left-radius: 0;
+    }
+
+    /* ENVIADA */
+    .msg.enviada {
+        background: #d9fdd3;
+        align-self: flex-end;
+        margin-left: auto;
+        border-top-right-radius: 0;
+    }
+
+        /* RABINHO */
+        .msg.recebida::before,
+        .msg.enviada::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            width: 10px;
+            height: 10px;
+            background: inherit;
+        }
+
+    .msg.recebida::before {
+        left: -5px;
+        clip-path: polygon(100% 0, 0 0, 100% 100%);
+    }
+
+    .msg.enviada::before {
+        right: -5px;
+        clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+
+    /* =========================
+   MÍDIA
+   ========================= */
+    /* IMAGENS */
+    .msg img {
+        max-width: 260px;
+        border-radius: 8px;
+        margin-top: 2px;
+    }
+
+    /* VÍDEO */
+    .msg video {
+        max-width: 260px;
+        border-radius: 8px;
+    }
+
+    /* ÁUDIO */
+    .msg audio {
+        width: 220px;
+        height: 32px;
+    }
+
+    /* LINK DOCUMENTO */
+    .msg a {
+        color: #027eb5;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+        .msg a:hover {
+            text-decoration: underline;
+        }
+
+/* =========================
+   CHAT FOOTER
+   ========================= */
+
+
+.
+
+#mensagens {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 10px;
+    min-height: 0;
+}
+
+
+@keyframes pulse {
+    0% {
+        background-color: transparent;
+    }
+
+    50% {
+        background-color: #e0ffe6;
+    }
+
+    100% {
+        background-color: transparent;
+    }
+}
+
+/* 🔔 CONTATO COM NOVA MENSAGEM */
+#listaContatos li.notificacao {
+    background-color: #e0ffe6;
+    animation: pulse 0.6s ease-in-out;
+}
+
+
+
+/* ANIMAÇÃO */
+@keyframes pulse {
+    0% {
+        background-color: #ffffff;
+    }
+
+    50% {
+        background-color: #d4f8dc;
+    }
+
+    100% {
+        background-color: #ffffff;
+    }
+}
+
+
+
+/* =========================
+   ANIMAÇÃO
+   ========================= */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================
+   RESPONSIVO
+   ========================= */
+@media (max-width: 900px) {
+    .sidebar {
+        width: 35%;
+    }
+}
+
+@media (max-width: 700px) {
+    .sidebar {
+        display: none;
+    }
+}

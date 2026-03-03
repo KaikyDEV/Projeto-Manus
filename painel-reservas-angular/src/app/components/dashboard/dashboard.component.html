@@ -1,0 +1,209 @@
+<div class="dashboard-container">
+
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-brand">
+      <span class="brand-icon">🌿</span>
+      <h1>Painel de Reservas</h1>
+      <span class="brand-subtitle">Fazenda Paraíso</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-success" routerLink="/nova-reserva">
+        <span>+</span> Nova Reserva
+      </button>
+      <button class="btn btn-outline" (click)="exportarExcel()">
+        📊 Exportar Excel
+      </button>
+    </div>
+  </header>
+
+  <!-- Alerta de mensagem -->
+  <div *ngIf="mensagem" class="alert" [ngClass]="'alert-' + tipoMensagem">
+    {{ mensagem }}
+  </div>
+
+  <!-- Cards de estatísticas -->
+  <div class="stats-grid">
+    <div class="stat-card stat-total">
+      <div class="stat-icon">📋</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ totalReservas }}</span>
+        <span class="stat-label">Total de Reservas</span>
+      </div>
+    </div>
+    <div class="stat-card stat-ativas">
+      <div class="stat-icon">✅</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ reservasAtivas }}</span>
+        <span class="stat-label">Reservas Ativas</span>
+      </div>
+    </div>
+    <div class="stat-card stat-pessoas">
+      <div class="stat-icon">👥</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ totalPessoas }}</span>
+        <span class="stat-label">Total de Pessoas</span>
+      </div>
+    </div>
+    <div class="stat-card stat-finalizadas">
+      <div class="stat-icon">🏁</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ reservasFinalizadas }}</span>
+        <span class="stat-label">Finalizadas</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cards de capacidade por tipo -->
+  <div *ngIf="quantidades" class="capacity-grid">
+    <div class="capacity-card">
+      <h3>☕ Café da Manhã</h3>
+      <div class="capacity-numbers">
+        <div class="cap-item">
+          <span class="cap-value">{{ quantidades.resultado.cafe }}</span>
+          <span class="cap-label">Ativos</span>
+        </div>
+        <div class="cap-divider"></div>
+        <div class="cap-item cap-fila">
+          <span class="cap-value">{{ quantidades.resultado.cafeFila }}</span>
+          <span class="cap-label">Na Fila</span>
+        </div>
+      </div>
+    </div>
+    <div class="capacity-card">
+      <h3>🍽️ Almoço Buffet</h3>
+      <div class="capacity-numbers">
+        <div class="cap-item">
+          <span class="cap-value">{{ quantidades.resultado.almocoBuffet }}</span>
+          <span class="cap-label">Ativos</span>
+        </div>
+        <div class="cap-divider"></div>
+        <div class="cap-item cap-fila">
+          <span class="cap-value">{{ quantidades.resultado.almocoBuffetFila }}</span>
+          <span class="cap-label">Na Fila</span>
+        </div>
+      </div>
+    </div>
+    <div class="capacity-card">
+      <h3>🌊 Almoço Deck</h3>
+      <div class="capacity-numbers">
+        <div class="cap-item">
+          <span class="cap-value">{{ quantidades.resultado.almocoDeck }}</span>
+          <span class="cap-label">Ativos</span>
+        </div>
+        <div class="cap-divider"></div>
+        <div class="cap-item cap-fila">
+          <span class="cap-value">{{ quantidades.resultado.almocoDeckFila }}</span>
+          <span class="cap-label">Na Fila</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filters-section">
+    <div class="filters-row">
+      <div class="filter-group">
+        <label>Data</label>
+        <input type="date" [(ngModel)]="filtros.data" class="form-control" />
+      </div>
+      <div class="filter-group">
+        <label>Tipo de Experiência</label>
+        <select [(ngModel)]="filtros.tipoExperiencia" class="form-control">
+          <option value="todos">Todos</option>
+          <option value="sistema de buffet livre">Café da Manhã</option>
+          <option value="buffet livre fogao a lenha">Almoço Buffet</option>
+          <option value="a la carte espaco deck da villa">Almoço Deck</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Tipo</label>
+        <select [(ngModel)]="filtros.tipo" class="form-control">
+          <option value="todos">Todos</option>
+          <option value="cafe">Café</option>
+          <option value="almoco">Almoço</option>
+          <option value="deck">Deck</option>
+        </select>
+      </div>
+      <div class="filter-group filter-search">
+        <label>Pesquisar por Nome</label>
+        <input type="text" [(ngModel)]="filtros.pesquisa" placeholder="Nome do cliente..." class="form-control" (keyup.enter)="aplicarFiltros()" />
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary" (click)="aplicarFiltros()">🔍 Filtrar</button>
+        <button class="btn btn-outline" (click)="limparFiltros()">✕ Limpar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabela de reservas -->
+  <div class="table-section">
+    <div *ngIf="carregando" class="loading-overlay">
+      <div class="spinner"></div>
+      <span>Carregando reservas...</span>
+    </div>
+
+    <div *ngIf="!carregando && reservas.length === 0" class="empty-state">
+      <span class="empty-icon">📭</span>
+      <p>Nenhuma reserva encontrada para os filtros selecionados.</p>
+    </div>
+
+    <div *ngIf="!carregando && reservas.length > 0" class="table-responsive">
+      <table class="reservas-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nome</th>
+            <th>Data</th>
+            <th>Horário</th>
+            <th>Tipo</th>
+            <th>Experiência</th>
+            <th>Pessoas</th>
+            <th>Telefone</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let reserva of reservas" [class]="'row-' + (reserva.status ? reserva.status.toLowerCase() : '')">
+            <td class="td-id">#{{ reserva.id }}</td>
+            <td class="td-nome">
+              <strong>{{ reserva.nome }}</strong>
+              <small *ngIf="reserva.observacao" class="obs-badge" [title]="reserva.observacao">📝</small>
+            </td>
+            <td>{{ reserva.data | date:'dd/MM/yyyy' }}</td>
+            <td>{{ reserva.horarioChegada }}</td>
+            <td class="td-tipo">
+              <span class="tipo-badge">{{ reserva.tipo }}</span>
+            </td>
+            <td class="td-experiencia">{{ reserva.tipoExperiencia }}</td>
+            <td class="td-pessoas">
+              <span title="Adultos">{{ reserva.quantidadeAdultos }}A</span>
+              <span title="Crianças" *ngIf="reserva.quantidadeCriancas > 0"> + {{ reserva.quantidadeCriancas }}C</span>
+              <span title="Bebês" *ngIf="reserva.quantidadeBebes > 0"> + {{ reserva.quantidadeBebes }}B</span>
+            </td>
+            <td>{{ reserva.telefone }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="getStatusClass(reserva.status)">
+                {{ reserva.status }}
+              </span>
+            </td>
+            <td class="td-actions">
+              <button class="btn-action btn-edit" [routerLink]="['/editar', reserva.id]" title="Editar">✏️</button>
+              <button class="btn-action btn-encerrar" (click)="encerrarReserva(reserva.id)" title="Encerrar" *ngIf="reserva.status !== 'Finalizado' && reserva.status !== 'Encerrado'">🏁</button>
+              <button class="btn-action btn-delete" (click)="deletarReserva(reserva.id)" title="Excluir">🗑️</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Paginação -->
+    <div *ngIf="totalPaginas > 1" class="pagination">
+      <button class="page-btn" [disabled]="filtros.page === 1" (click)="mudarPagina(filtros.page - 1)">‹</button>
+      <button *ngFor="let p of getPaginas()" class="page-btn" [class.active]="p === filtros.page" (click)="mudarPagina(p)">{{ p }}</button>
+      <button class="page-btn" [disabled]="filtros.page === totalPaginas" (click)="mudarPagina(filtros.page + 1)">›</button>
+    </div>
+  </div>
+
+</div>

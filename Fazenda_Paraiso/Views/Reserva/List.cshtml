@@ -1,0 +1,33 @@
+@model List<Fazenda_Paraiso.Models.Reserva>
+
+@{
+    ViewData["Title"] = "Lista de Reservas";
+}
+
+<h2>Reservas Cadastradas</h2>
+
+<table border="1" cellpadding="5" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>Qtd Adultos</th>
+            <th>Qtd Crianças</th>
+            <th>Qtd Bebês</th>
+            <th>Data</th>
+            <th>Opção</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.QuantidadeAdultos</td>
+                <td>@r.QuantidadeCriancas</td>
+                <td>@r.QuantidadeBebes</td>
+                <td>@r.Tipo</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a href="@Url.Action("Form", "Reserva")">Adicionar nova reserva</a>

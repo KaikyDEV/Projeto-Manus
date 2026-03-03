@@ -1,0 +1,98 @@
+﻿@model IEnumerable<Fazenda_Paraiso.Models.Reserva>
+
+@{
+    ViewData["Title"] = "Reservas Finalizadas";
+}
+
+@section Styles{
+    <link href="~/css/finalizados.css" rel="stylesheet" />
+}
+
+@section Scripts {
+    <script src="~/js/Finalizadas.js"></script>
+}
+
+<h2 class="text-center mt-3">Reservas Finalizadas</h2>
+
+<div class="d-flex gap-2 mb-3">
+    <input type="text" id="termo" class="form-control" placeholder="Buscar por nome..." />
+    <input type="date" id="data" class="form-control" />
+    <button id="limpar" class="btn btn-outline-secondary">Limpar</button>
+</div>
+
+<div class="table-responsive shadow-sm rounded-3 mt-3">
+    <table class="table table-striped align-middle text-nowrap text-center">
+        <thead class="table-success">
+            <tr>
+                <th>Número da Reserva</th>
+                <th>Data da Reserva</th>
+                <th>Chegada</th>
+                <th>Tipo</th>
+                <th>Adultos</th>
+                <th>Crianças</th>
+                <th>Bebês</th>
+                <th>Nome</th>
+                <th>Telefone</th>
+                <th>Status</th>
+                <th>Experiência</th>
+                <th>Calção</th>
+                <th>Obs.</th>
+                <th>Criada em</th>
+            </tr>
+        </thead>
+        <tbody id="tabelaFinalizadas">
+            @foreach (var reserva in Model)
+            {
+                <tr>
+                    <td class="fw-bold">@reserva.Id</td>
+                    <td>@reserva.Data.ToString("dd/MM/yyyy")</td>
+                    <td>@reserva.HorarioChegada</td>
+                    <td>@reserva.Tipo</td>
+                    <td>@reserva.QuantidadeAdultos</td>
+                    <td>@reserva.QuantidadeCriancas</td>
+                    <td>@reserva.QuantidadeBebes</td>
+                    <td>@reserva.Nome</td>
+                    <td>@reserva.Telefone</td>
+                    <td>@reserva.Status</td>
+                    <td>@reserva.TipoExperiencia</td>
+                    <td>@reserva.Calcao</td>
+                    <td>@reserva.Observacao</td>
+                    <td>@reserva.DataCriacao.ToString("dd/MM/yyyy HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (ViewBag.TotalPages > 1)
+    {
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+
+                <li class="page-item @(ViewBag.Page == 1 ? "disabled" : "")">
+                    <a class="page-link"
+                       href="?page=@(ViewBag.Page - 1)&pesquisa=@ViewBag.PesquisaFiltro">
+                        «
+                    </a>
+                </li>
+
+                @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                {
+                    <li class="page-item @(i == ViewBag.Page ? "active" : "")">
+                        <a class="page-link"
+                           href="?page=@i&pesquisa=@ViewBag.PesquisaFiltro">
+                            @i
+                        </a>
+                    </li>
+                }
+
+                <li class="page-item @(ViewBag.Page == ViewBag.TotalPages ? "disabled" : "")">
+                    <a class="page-link"
+                       href="?page=@(ViewBag.Page + 1)&pesquisa=@ViewBag.PesquisaFiltro">
+                        »
+                    </a>
+                </li>
+
+            </ul>
+        </nav>
+    }
+</div>

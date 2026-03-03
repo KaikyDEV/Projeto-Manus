@@ -1,0 +1,210 @@
+﻿@model Fazenda_Paraiso.Models.Reserva
+
+@{
+    ViewData["Title"] = "Nova Reserva";
+}
+
+@section Styles {
+    <style>
+        .centralizado {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .img-hover-effect:hover {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+        }
+
+        .rounded {
+            border-radius: 1rem !important;
+        }
+
+        .form-card {
+            background: #ffffff;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+        }
+
+        .btn-success {
+            background-color: #00923a;
+            border: none;
+        }
+
+            .btn-success:hover {
+                background-color: #007f31;
+            }
+
+        .btn-secondary {
+            background-color: #ff0033;
+            border: none;
+        }
+
+            .btn-secondary:hover {
+                background-color: #cc0028;
+            }
+    </style>
+}
+
+<div class="centralizado">
+    <div class="flex-fill form-card" style="max-width: 600px;">
+        <h2 class="text-center mb-4">Cadastro de Reserva</h2>
+        <form asp-action="CreateM" method="post" class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Nome" class="form-label"></label>
+                <input asp-for="Nome" class="form-control" />
+                <span asp-validation-for="Nome" class="text-danger"></span>
+            </div>
+
+
+
+            <div class="col-md-6">
+                <label asp-for="Telefone" class="form-label"></label>
+                <input asp-for="Telefone" class="form-control" />
+                <span asp-validation-for="Telefone" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Data" class="form-label"></label>
+                <input asp-for="Data" type="date" class="form-control" />
+                <span asp-validation-for="Data" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="HorarioChegada" class="form-label">Horário de Chegada</label>
+                <input asp-for="HorarioChegada" type="time" class="form-control" />
+                <span asp-validation-for="HorarioChegada" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Tipo" class="form-label">Tipo</label>
+                <select asp-for="Tipo" class="form-select">
+                    <option value="">-- Selecione --</option>
+                    <option value="cafe">Café da Manhã</option>
+                    <option value="almoco">Almoço</option>
+                    <option value="cafe e almoco">Café e Almoço</option>
+                </select>
+                <span asp-validation-for="TipoExperiencia" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="TipoExperiencia" class="form-label">Tipo de Experiência</label>
+                <select asp-for="TipoExperiencia" class="form-select">
+                    <option value="">-- Selecione --</option>
+                    <option value="sistema de Buffet Livre">Café da Manhã (Buffet Livre)</option>
+                    <option value="buffet livre Fogao à Lenha">Almoço (Buffet Livre Fogão à Lenha)</option>
+                    <option value="a lá carte espaço Deck da Villa">Almoço (A La Carte - Deck da Villa)</option>
+                    <option value="sistema de Buffet Livre e buffet livre Fogao à Lenha">Café da Manhã (Buffet Livre) e Almoço (Buffet Livre Fogão à Lenha)</option>
+                    <option value="sistema de Buffet Livre e a lá carte espaço Deck da Villa">Café da Manhã (Buffet Livre) e Almoço (A La Carte - Deck da Villa)</option>
+                </select>
+                <span asp-validation-for="TipoExperiencia" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="QuantidadeAdultos" class="form-label">Quantidade Adultos</label>
+                <input asp-for="QuantidadeAdultos" type="number" min="0" class="form-control" />
+                <span asp-validation-for="QuantidadeAdultos" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="QuantidadeCriancas" class="form-label">Quantidade Crianças</label>
+                <input asp-for="QuantidadeCriancas" type="number" min="0" class="form-control" />
+                <span asp-validation-for="QuantidadeCriancas" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="QuantidadeBebes" class="form-label">Quantidade Bebês</label>
+                <input asp-for="QuantidadeBebes" type="number" min="0" class="form-control" />
+                <span asp-validation-for="QuantidadeBebes" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Calcao" class="form-label">Calção</label>
+                <input asp-for="Calcao" type="number" step="0.01" min="0" class="form-control" placeholder="Ex: 80.50" />
+                <span asp-validation-for="Calcao" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Observacao" class="form-label">Observação</label>
+                <textarea asp-for="Observacao" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Observacao" class="text-danger"></span>
+            </div>
+
+            <div class="col-12 text-center mt-3">
+                <button type="submit" class="btn btn-success px-4">Salvar Reserva</button>
+                <a asp-action="Index" class="btn btn-secondary px-4">Voltar</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="flex-fill d-flex justify-content-center align-items-center">
+        <img src="~/img/atendente-cadastro.png"
+             alt="Reserva"
+             class="img-fluid rounded shadow-lg img-hover-effect"
+             style="max-height: 500px; transition: transform 0.3s, filter 0.3s;" />
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // Sucesso
+        @if (TempData["MensagemSucesso"] != null)
+        {
+            <text>
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Sucesso!',
+                        text: '@TempData["MensagemSucesso"]',
+                        confirmButtonColor: '#00923a'
+                    });
+            </text>
+        }
+
+                // Erro
+        @if (TempData["MensagemErro"] != null)
+        {
+            <text>
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erro',
+                        text: '@TempData["MensagemErro"]',
+                        confirmButtonColor: '#ff0033'
+                    });
+            </text>
+        }
+
+                // Aviso
+        @if (TempData["MensagemAviso"] != null)
+        {
+            <text>
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Aviso',
+                        text: '@TempData["MensagemAviso"]',
+                        confirmButtonColor: '#f0ad4e'
+                    });
+            </text>
+        }
+
+                });
+    </script>
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

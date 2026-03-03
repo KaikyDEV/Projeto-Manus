@@ -1,0 +1,508 @@
+@model List<Fazenda_Paraiso.Models.Reserva>
+@using System.Linq
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/reserva.css">
+    <style>
+        #btnExportarExcel {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+            #btnExportarExcel:hover {
+                background-color: #218838;
+            }
+
+        .toggle-container {
+            margin: 20px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            padding: 12px 16px;
+            background: #f7f7f9;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .toggle-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .toggle-status {
+            font-size: 15px;
+            font-weight: 700;
+            margin-left: 10px;
+            color: #555;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 62px;
+            height: 34px;
+        }
+
+            .switch input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #c9c9c9;
+            transition: 0.35s ease;
+            border-radius: 34px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+            .slider:before {
+                position: absolute;
+                content: "";
+                height: 26px;
+                width: 26px;
+                left: 4px;
+                top: 4px;
+                background-color: #fff;
+                transition: 0.35s ease;
+                border-radius: 50%;
+                box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            }
+
+        input:checked + .slider {
+            background-color: #2ecc71;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.25);
+        }
+
+            input:checked + .slider:before {
+                transform: translateX(28px);
+            }
+    </style>
+}
+
+@{
+    ViewData["Title"] = "Monitoramento de Reservas";
+    var reservasHoje = Model ?? new List<Fazenda_Paraiso.Models.Reserva>();
+
+    // 🔹 Estatísticas enviadas pelo Controller (já filtradas)
+    var totalReservas = ViewBag.TotalReservas ?? 0;
+    var reservasAtivas = ViewBag.ReservasAtivas ?? 0;
+    var reservasFinalizadas = ViewBag.ReservasFinalizadas ?? 0;
+    var totalAdultos = ViewBag.TotalAdultos ?? 0;
+    var totalCriancas = ViewBag.TotalCriancas ?? 0;
+    var totalBebes = ViewBag.TotalBebes ?? 0;
+}
+
+@section Scripts {
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            const workflowId = "N0KJJ9XoKsG4wYrs";
+            const toggle = $("#workflowToggle");
+            const statusSpan = $("#workflowStatus");
+
+            // Função para carregar status do workflow
+            function loadStatus() {
+                $.get('@Url.Action("GetWorkflowStatus", "Workflow")', { workflowId: workflowId }, function (res) {
+                    if (res.success) {
+                        toggle.prop("checked", res.active);
+                        statusSpan.text(res.active ? "Ativado" : "Desativado")
+                            .css("color", res.active ? "green" : "red");
+                    } else {
+                        statusSpan.text("Erro ao carregar status").css("color", "red");
+                    }
+                }).fail(function () {
+                    statusSpan.text("Erro ao conectar à API").css("color", "red");
+                });
+            }
+
+            // Carrega status inicial
+            loadStatus();
+
+            // Polling automático a cada 10 segundos
+            setInterval(loadStatus, 10000);
+
+            // Evento de ativação/desativação
+            toggle.change(function () {
+                const activate = toggle.is(":checked");
+
+                statusSpan.text("Processando...").css("color", "black");
+                toggle.prop("disabled", true);
+
+                $.post('@Url.Action("ToggleWorkflow", "Workflow")',
+                    { workflowId: workflowId, activate: activate }, // ⚠️ precisa enviar workflowId
+                    function (res) {
+                        if (res.success) {
+                            statusSpan.text(activate ? "Ativado" : "Desativado")
+                                .css("color", activate ? "green" : "red");
+                        } else {
+                            statusSpan.text("Erro: " + res.message).css("color", "red");
+                            toggle.prop("checked", !activate); // reverte visualmente
+                        }
+                    })
+                    .fail(function () {
+                        statusSpan.text("Erro de conexão!").css("color", "red");
+                        toggle.prop("checked", !activate);
+                    })
+                    .always(function () {
+                        toggle.prop("disabled", false);
+                    });
+            });
+        });
+    </script>
+}
+
+
+<h2>Bem-vindo, @User.Identity?.Name!</h2>
+
+<h2>Reservas (todas)</h2>
+
+<!-- FILTROS -->
+<form method="get" action="/Reserva/Form" style="margin-bottom: 15px;">
+    <div class="filtros" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <div>
+            <a href="@Url.Action("Form", new { tipoExperiencia = "todos", data = ViewBag.DataFiltro, pesquisa = ViewBag.PesquisaFiltro })"
+               class="btn-filtro @(ViewBag.TipoExperienciaFiltro == "todos" ? "btn-filtro-active" : "")">Todas</a>
+
+            <a href="@Url.Action("Form", new { tipo = "cafe", data = ViewBag.DataFiltro, pesquisa = ViewBag.PesquisaFiltro })"
+               class="btn-filtro @(ViewBag.Tipo == "cafe" ? "btn-filtro-active" : "")">Café da Manhã</a>
+
+            <a href="@Url.Action("Form", new { tipoExperiencia = "buffet livre Fogao à Lenha", data = ViewBag.DataFiltro, pesquisa = ViewBag.PesquisaFiltro })"
+               class="btn-filtro @(ViewBag.TipoExperienciaFiltro == "buffet livre Fogao à Lenha" ? "btn-filtro-active" : "")">Almoço Buffet</a>
+
+            <a href="@Url.Action("Form", new { tipoExperiencia = "a lá carte espaço Deck da Villa", data = ViewBag.DataFiltro, pesquisa = ViewBag.PesquisaFiltro })"
+               class="btn-filtro @(ViewBag.TipoExperienciaFiltro == "a lá carte espaço Deck da Villa" ? "btn-filtro-active" : "")">Almoço Deck</a>
+
+            <a href="@Url.Action("Form", new { tipoExperiencia = "sistema de Buffet Livre e a lá carte espaço Deck da Villa", data = ViewBag.DataFiltro, pesquisa = ViewBag.PesquisaFiltro })"
+               class="btn-filtro @(ViewBag.TipoExperienciaFiltro == "sistema de Buffet Livre e a lá carte espaço Deck da Villa" ? "btn-filtro-active" : "")">Café e A. Deck</a>
+
+            <a href="@Url.Action("Form", new { tipoExperiencia = "sistema de Buffet Livre e buffet livre Fogao à Lenha", data = ViewBag.DataFiltro, pesquisa = ViewBag.PesquisaFiltro })"
+               class="btn-filtro @(ViewBag.TipoExperienciaFiltro == "sistema de Buffet Livre e buffet livre Fogao à Lenha" ? "btn-filtro-active" : "")">Café e A. Buffet</a>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px; margin-left: auto;">
+            <label for="filtroData" style="font-weight: 600;">Data:</label>
+            <input type="date" id="filtroData" name="data" value="@ViewBag.DataFiltro" />
+            <button type="submit" class="btn-filtro">Filtrar</button>
+        </div>
+
+        <div style="margin-left: 20px; display: flex; align-items: center; gap: 5px;">
+            <input type="text" name="pesquisa" placeholder="Pesquisar por nome..." class="form-control"
+                   style="min-width: 220px;" value="@ViewBag.PesquisaFiltro" />
+
+            <button type="submit" class="btn-filtro">Filtrar</button>
+        </div>
+
+        <a asp-action="ExportarExcel"
+           asp-route-tipoExperiencia="@ViewBag.TipoExperienciaFiltro"
+           asp-route-tipo="@ViewBag.Tipo"
+           asp-route-pesquisa="@ViewBag.PesquisaFiltro"
+           asp-route-data="@ViewBag.DataFiltro"
+           class="btn btn-success">
+            Exportar Excel
+        </a>
+
+    </div>
+</form>
+
+<div class="toggle-container">
+    <label class="toggle-label">Ativação do Robô</label>
+
+    <label class="switch">
+        <input type="checkbox" id="workflowToggle">
+        <span class="slider round"></span>
+    </label>
+
+    <span id="workflowStatus" class="toggle-status">Carregando...</span>
+</div>
+
+<!-- ESTATÍSTICAS -->
+<section class="stats-grid" style="display: flex; gap: 15px; margin-bottom: 15px;">
+    <div class="card" style="padding:10px; border:1px solid #ccc; border-radius:6px; flex:1;">
+        <h3>Total de Reservas</h3>
+        <p>@totalReservas</p>
+    </div>
+    <div class="card" style="padding:10px; border:1px solid #ccc; border-radius:6px; flex:1;">
+        <h3>Reservas Ativas</h3>
+        <p>@reservasAtivas</p>
+    </div>
+    <div class="card" style="padding:10px; border:1px solid #ccc; border-radius:6px; flex:1;">
+        <h3>Reservas Finalizadas</h3>
+        <p>@reservasFinalizadas</p>
+    </div>
+    <div class="card" style="padding:10px; border:1px solid #ccc; border-radius:6px; flex:1;">
+        <h3>Total de Adultos</h3>
+        <p>@totalAdultos</p>
+    </div>
+    <div class="card" style="padding:10px; border:1px solid #ccc; border-radius:6px; flex:1;">
+        <h3>Total de Crianças</h3>
+        <p>@totalCriancas</p>
+    </div>
+    <div class="card" style="padding:10px; border:1px solid #ccc; border-radius:6px; flex:1;">
+        <h3>Total de Bebês</h3>
+        <p>@totalBebes</p>
+    </div>
+</section>
+
+<!-- TABELA -->
+<div class="table-responsive shadow-sm rounded-3" style="overflow-x:auto; align-items: center; align-content:center;">
+    <table id="reservasList" class="table table-striped align-middle text-nowrap">
+        <thead class="table-success text-center">
+            <tr>
+                <th>Número da Reserva</th>
+                <th>Data da Reserva</th>
+                <th>Chegada</th>
+                <th>Tipo</th>
+                <th>Adultos</th>
+                <th>Crianças</th>
+                <th>Bebês</th>
+                <th>Nome</th>
+                <th>Email</th>
+                <th>Telefone</th>
+                <th>Status</th>
+                <th>Experiência</th>
+                <th>Calção</th>
+                <th>Obs.</th>
+                <th>Criada em</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var reserva in reservasHoje)
+            {
+                var statusLower = (reserva.Status ?? "").ToLower();
+                bool podeEncerrar = statusLower == "ativo" || statusLower == "ativa" || statusLower == "confirmado";
+
+                <tr data-id="@reserva.Id">
+                    <td>@reserva.Id</td>
+                    <td>@reserva.Data.ToString("dd/MM/yyyy")</td>
+                    <td>@reserva.HorarioChegada.ToString("HH:mm")</td>
+                    <td>@reserva.Tipo</td>
+                    <td>@reserva.QuantidadeAdultos</td>
+                    <td>@reserva.QuantidadeCriancas</td>
+                    <td>@reserva.QuantidadeBebes</td>
+                    <td>@reserva.Nome</td>
+                    <td>@reserva.Email</td>
+                    <td>@reserva.Telefone</td>
+                    <td>@reserva.Status</td>
+                    <td>@reserva.TipoExperiencia</td>
+                    <td>@reserva.Calcao</td>
+                    <td>@reserva.Observacao</td>
+                    <td>@reserva.DataCriacao.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        <div class="d-flex flex-column gap-2 align-items-start">
+
+                            <!-- Linha com Editar + Finalizar -->
+                            <div class="d-flex gap-2">
+                                <button class="btn-editar btn-sm btn-warning">Editar</button>
+
+                                @if (podeEncerrar)
+                                {
+                                    <form method="post"
+                                          action="@Url.Action("Encerrar", "Reserva", new { id = reserva.Id })"
+                                          class="d-inline">
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-danger"
+                                                onclick="return confirm('Deseja realmente finalizar esta reserva?')">
+                                            Finalizar
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+
+                            <!-- Botão Apagar Registro -->
+                            <form method="post"
+                                  action="@Url.Action("Delete", "Reserva", new { id = reserva.Id })"
+                                  class="d-inline">
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Tem certeza que deseja excluir esta reserva DEFINITIVAMENTE?')">
+                                    Apagar Registro
+                                </button>
+                            </form>
+
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@{
+    int paginaAtual = ViewBag.PaginaAtual;
+    int totalPaginas = ViewBag.TotalPaginas;
+    int maxLinks = 5; // número máximo de páginas exibidas
+
+    // Calcula início do bloco
+    int inicio = paginaAtual - (maxLinks / 2);
+    if (inicio < 1) inicio = 1;
+
+    // Calcula fim do bloco
+    int fim = inicio + maxLinks - 1;
+    if (fim > totalPaginas)
+    {
+        fim = totalPaginas;
+        inicio = Math.Max(1, fim - maxLinks + 1);
+    }
+}
+
+<!-- PAGINAÇÃO -->
+<div class="pagination" style="display:flex; justify-content:center; gap:8px; margin:30px 0;">
+
+    <!-- Botão anterior -->
+    @if (paginaAtual > 1)
+    {
+        <a href="@Url.Action("Form", new {
+            page = paginaAtual - 1,
+            pageSize = 10,
+            tipo = ViewBag.Tipo,
+            tipoExperiencia = ViewBag.TipoExperienciaFiltro,
+            data = ViewBag.DataFiltro,
+            pesquisa = ViewBag.PesquisaFiltro
+        })"
+           style="padding:10px 16px; border-radius:8px; background:#f0f0f0; color:#333;">
+            &lt;
+        </a>
+    }
+
+    <!-- Bloco limitado de páginas -->
+    @for (int i = inicio; i <= fim; i++)
+    {
+        var active = i == paginaAtual
+        ? "background:#f9ea05; color:#fff; font-weight:bold;"
+        : "background:#f0f0f0; color:#333;";
+
+        <a href="@Url.Action("Form", new {
+            page = i,
+            pageSize = 10,
+            tipo = ViewBag.Tipo,
+            tipoExperiencia = ViewBag.TipoExperienciaFiltro,
+            data = ViewBag.DataFiltro,
+            pesquisa = ViewBag.PesquisaFiltro
+        })"
+           style="padding:10px 16px; border-radius:8px; text-decoration:none; @active">
+            @i
+        </a>
+    }
+
+    <!-- Botão próximo -->
+    @if (paginaAtual < totalPaginas)
+    {
+        <a href="@Url.Action("Form", new {
+        page = paginaAtual + 1,
+        pageSize = 10,
+        tipo = ViewBag.Tipo,
+        tipoExperiencia = ViewBag.TipoExperienciaFiltro,
+        data = ViewBag.DataFiltro,
+        pesquisa = ViewBag.PesquisaFiltro
+    })"
+           style="padding:10px 16px; border-radius:8px; background:#f0f0f0; color:#333;">
+            &gt;
+        </a>
+    }
+
+</div>
+
+
+
+
+<!-- Modal de Edição de Reserva -->
+<div class="modal fade" id="modalEditar" tabindex="-1" aria-labelledby="modalEditarLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="formEditarReserva">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalEditarLabel">Editar Reserva</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editId">
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="editData" class="form-label">Data</label>
+                            <input type="date" class="form-control" id="editData" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="editHorario" class="form-label">Hora da Chegada</label>
+                            <input type="time" class="form-control" id="editHorario" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="editTipo" class="form-label">Tipo</label>
+                            <input type="text" class="form-control" id="editTipo" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="editQuantidadeAdultos" class="form-label">Adultos</label>
+                            <input type="number" class="form-control" id="editQuantidadeAdultos" min="0" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="editQuantidadeCriancas" class="form-label">Crianças</label>
+                            <input type="number" class="form-control" id="editQuantidadeCriancas" min="0" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="editQuantidadeBebes" class="form-label">Bebês</label>
+                            <input type="number" class="form-control" id="editQuantidadeBebes" min="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="editNome" class="form-label">Nome</label>
+                            <input type="text" class="form-control" id="editNome" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="editTelefone" class="form-label">Telefone</label>
+                            <input type="text" class="form-control" id="editTelefone" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="editStatus" class="form-label">Status</label>
+                            <select class="form-select" id="editStatus" required>
+                                <option value="Ativo">Ativo</option>
+                                <option value="Confirmado">Confirmado</option>
+                                <option value="Finalizado">Finalizado</option>
+                                <option value="Encerrado">Encerrado</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="editTipoExperiencia" class="form-label">Tipo de Experiência</label>
+                            <select id="editTipoExperiencia" name="TipoExperiencia" class="form-select" required>
+                                <option value="">-- Selecione --</option>
+                                <option value="sistema de Buffet Livre">Café da Manhã (Buffet Livre)</option>
+                                <option value="buffet livre Fogao à Lenha">Almoço (Buffet Livre Fogão à Lenha)</option>
+                                <option value="a lá carte espaço Deck da Villa">Almoço (A La Carte - Deck da Villa)</option>
+                                <option value="sistema de Buffet Livre e buffet livre Fogao à Lenha">Café da Manhã (Buffet Livre) e Almoço (Buffet Livre Fogão à Lenha)</option>
+                                <option value="sistema de Buffet Livre e a lá carte espaço Deck da Villa">Café da Manhã (Buffet Livre) e Almoço (A La Carte - Deck da Villa)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="editCalcao" class="form-label">Calção</label>
+                            <input type="text" class="form-control" id="editCalcao" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="editObservacao" class="form-label">Observação</label>
+                            <input type="text" class="form-control" id="editObservacao" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

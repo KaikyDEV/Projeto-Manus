@@ -1,0 +1,74 @@
+<div class="page-container">
+  <div class="page-header">
+    <button class="btn-back" routerLink="/dashboard">← Voltar</button>
+    <h2>⚙️ Gestão de Capacidade</h2>
+  </div>
+
+  <div *ngIf="mensagem" class="alert" [ngClass]="'alert-' + tipoMensagem">
+    {{ mensagem }}
+  </div>
+
+  <div class="cards-row">
+
+    <!-- Ajuste de Capacidade -->
+    <div class="form-card">
+      <div class="card-header">
+        <h3>📈 Ajustar Capacidade Extra</h3>
+        <p>Adicione vagas extras para um dia e tipo específico.</p>
+      </div>
+      <form (ngSubmit)="salvarAjuste()">
+        <div class="form-group">
+          <label>Data</label>
+          <input type="date" [(ngModel)]="ajuste.data" name="data" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>Tipo</label>
+          <select [(ngModel)]="ajuste.tipo" name="tipo" class="form-control" (change)="onTipoChange()" required>
+            <option value="">Selecione...</option>
+            <option value="cafe">Café</option>
+            <option value="almoco">Almoço</option>
+            <option value="deck">Deck</option>
+          </select>
+        </div>
+        <div class="form-group" *ngIf="experienciasDisponiveis.length > 0">
+          <label>Tipo de Experiência</label>
+          <select [(ngModel)]="ajuste.tipoExperiencia" name="tipoExperiencia" class="form-control">
+            <option *ngFor="let exp of experienciasDisponiveis" [value]="exp">{{ exp }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Vagas Extras</label>
+          <input type="number" [(ngModel)]="ajuste.limiteExtra" name="limiteExtra" class="form-control" min="0" />
+        </div>
+        <button type="submit" class="btn btn-save" [disabled]="carregando">
+          {{ carregando ? 'Salvando...' : '✓ Aplicar Ajuste' }}
+        </button>
+      </form>
+    </div>
+
+    <!-- Bloquear Data -->
+    <div class="form-card">
+      <div class="card-header card-header-danger">
+        <h3>🚫 Bloquear Data</h3>
+        <p>Impede novas reservas para um dia e experiência específicos.</p>
+      </div>
+      <form (ngSubmit)="bloquearData()">
+        <div class="form-group">
+          <label>Data</label>
+          <input type="date" [(ngModel)]="bloqueio.data" name="data" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>Tipo de Experiência</label>
+          <select [(ngModel)]="bloqueio.tipoExperiencia" name="tipoExperiencia" class="form-control" required>
+            <option value="">Selecione...</option>
+            <option *ngFor="let exp of todasExperiencias" [value]="exp">{{ exp }}</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-danger" [disabled]="carregando">
+          {{ carregando ? 'Bloqueando...' : '🚫 Bloquear Data' }}
+        </button>
+      </form>
+    </div>
+
+  </div>
+</div>
